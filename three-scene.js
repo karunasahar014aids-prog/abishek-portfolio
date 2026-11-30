@@ -21,15 +21,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   camera.position.set(0, 0, 8.4);
 
   scene.add(new THREE.AmbientLight(0xb6d8ff, 1.45));
-  const cyan = new THREE.PointLight(0x00eaff, 26, 16); cyan.position.set(2.8, 2.2, 4); scene.add(cyan);
-  const violet = new THREE.PointLight(0x9666ff, 22, 14); violet.position.set(-3, -1.8, 2); scene.add(violet);
+  const cyan = new THREE.PointLight(0xd4af37, 26, 16); cyan.position.set(2.8, 2.2, 4); scene.add(cyan);
+  const violet = new THREE.PointLight(0xf2d27a, 22, 14); violet.position.set(-3, -1.8, 2); scene.add(violet);
   const white = new THREE.DirectionalLight(0xffffff, 1.8); white.position.set(0, 3, 5); scene.add(white);
 
   const forms = new THREE.Group();
   scene.add(forms);
   const materials = [
-    new THREE.MeshPhysicalMaterial({ color: 0x08d9ed, metalness: 0.72, roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.16, emissive: 0x003d55, emissiveIntensity: 0.4 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x9d72ff, metalness: 0.65, roughness: 0.2, clearcoat: 1, emissive: 0x210047, emissiveIntensity: 0.45 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xd4af37, metalness: 0.72, roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.16, emissive: 0x49360b, emissiveIntensity: 0.4 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xf2d27a, metalness: 0.65, roughness: 0.2, clearcoat: 1, emissive: 0x4a3510, emissiveIntensity: 0.45 }),
     new THREE.MeshPhysicalMaterial({ color: 0xdde9ff, metalness: 0.82, roughness: 0.18, clearcoat: 1 })
   ];
   const objects = [];
@@ -55,7 +55,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     starPositions[i * 3 + 2] = -1.5 - Math.random() * 4;
   }
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x8beeff, size: 0.018, transparent: true, opacity: 0.7 }));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe8c96a, size: 0.018, transparent: true, opacity: 0.7 }));
   scene.add(stars);
 
   let pointerX = 0, pointerY = 0, visible = true, frame = 0, disposed = false;
