@@ -46,11 +46,11 @@
             if(p.y<0||p.y>h)p.vy*=-1;
           }
           ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-          ctx.fillStyle="#d4af37"; ctx.shadowBlur=8; ctx.shadowColor="#d4af37"; ctx.fill();
+          ctx.fillStyle="#00d9ff"; ctx.shadowBlur=8; ctx.shadowColor="#00d9ff"; ctx.fill();
           const dx=p.x-mx,dy=p.y-my,dist=Math.hypot(dx,dy);
           if(dist<125) {
             ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx,my);
-            ctx.strokeStyle="rgba(212,175,55,"+(0.17*(1-dist/125))+")";
+            ctx.strokeStyle="rgba(0,217,255,"+(0.17*(1-dist/125))+")";
             ctx.lineWidth=.7;ctx.stroke();
           }
         }
