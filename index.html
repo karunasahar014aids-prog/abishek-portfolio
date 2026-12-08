@@ -1,27 +1,575 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ABISHEK</title>
-  <meta name="description" content="ABISHEK — Professional Photographer & Digital Artist. Photography is not just capturing moments, it is preserving emotions.">
-  <link rel="icon" type="image/png" href="images/icon.png"><link rel="apple-touch-icon" href="images/icon.png">
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="photography-animations.css"><link rel="stylesheet" href="black-gold-theme.css"><link rel="stylesheet" href="neon-upgrade.css"><link rel="stylesheet" href="luxury-gold-polish.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script><script src="https://unpkg.com/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<meta charset="UTF-8">
+<title>Abishek – Photography Portfolio (Netflix‑style)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- -------------------- Netflix colour vars -------------------- -->
+<style>
+  :root{
+    --bg:#141414;          /* Netflix background */
+    --accent:#E50914;      /* Netflix red accent */
+    --text:#FFFFFF;        /* primary text */
+    --secondary:#B3B3B3;   /* secondary / muted */
+    --muted:#666666;
+    --card-bg:#1A1A1A;     /* card background */
+    --nav-bg:#000000AA;    /* transparent nav on top, solid on scroll */
+  }
+
+  /* ---------- Basic reset ---------- */
+  *,*:before,:after{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    line-height:1.5;
+  }
+  h1,h2,h3{font-family:'Bebas Neue',sans-serif;letter-spacing:.05em;margin:.5em 0;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+
+  /* ---------- Scroll‑transparent navbar ---------- */
+  nav{
+    position:fixed;top:0;width:100%;padding:1rem 2rem;
+    display:flex;align-items:center;justify-content:space-between;
+    background:transparent;z-index:100;transition:background .3s;
+  }
+  nav.scrolled{background:var(--nav-bg);}
+  .logo{width:40px;height:40px;background:var(--accent);border-radius:4px;
+        display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
+  .nav-links a{margin-left:2rem;color:var(--text);font-size:.9rem;transition:color .2s;}
+  .nav-links a:hover{color:var(--accent);}
+  .nav-links .active{color:var(--accent);}
+
+  /* ---------- Hero billboard ---------- */
+  #hero{
+    min-height:60vh;
+    position:relative;
+    background-size:cover;background-position:center;
+    margin-top:3.5rem;padding:2rem;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .hero-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,0.6)0,rgba(0,0,0,0.2)100%);
+    border-radius:8px;
+  }
+  .hero-content{position:relative;z-index:2;max-width:900px;}
+  .hero-title{font-size:3.5rem;margin-bottom .5rem;color:var(--text);}
+  .hero-pitch{color:var(--secondary);margin-bottom 2rem;font-size:1.2rem;}
+  .hero-buttons .btn{
+    display:inline-block;margin:.2rem;padding:.8rem 1.5rem;border-radius:4px;
+    font-size:.9rem;transition:opacity .2s;
+  }
+  .hero-buttons .play{background:var(--text);color:var(--bg);}
+  .hero-buttons .more{background:transparent;border:1px solid var(--secondary);color:var(--secondary);}
+  .hero-buttons .btn:hover{opacity .8;}
+
+  /* ---------- Horizontal scroll rows ---------- */
+  .section{padding:4rem 2rem;max-width:1200px;margin:0 auto;}
+  .section h2{font-size:2rem;margin-bottom 1.5rem;color:var(--text);}
+  .row{
+    overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    display:flex;gap 1rem;padding-bottom .5rem;
+  }
+  .row::-webkit-scrollbar{display:none;}
+  .row .card{
+    flex:0 0 280px;scroll-snap-align:start;background:var(--card-bg);
+    border-radius:8px;padding:1.5rem;transition:transform .2s;
+  }
+  .row .card:hover{transform:translateY(-4px);}
+  .row .card h3{font-size:1.2rem;margin-bottom .5rem;}
+  .row .card p{color:var(--secondary);font-size:.9rem;}
+  .arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    background:#fff;color:var(--bg);width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;
+    opacity:.6;transition:opacity .2s;
+  }
+  .arrow.prev{left:1rem;}
+  .arrow.next{right:1rem;}
+  .arrow:hover{opacity .9;}
+
+  /* ---------- Modal ---------- */
+  .modal{
+    position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;
+    align-items:center;justify-content:center;z-index:1000;
+  }
+  .modal-content{
+    background:var(--card-bg);padding:2rem;width:90%;max-width:600px;
+    border-radius:8px;position:relative;max-height:80%;overflow:auto;
+  }
+  .modal-close{
+    position:absolute;top:1rem;right:1.5rem;color:var(--secondary);font-size:1.5rem;cursor:pointer;
+  }
+  .modal-img{
+    width:100%;height:200px;object-fit:cover;border-radius:4px;margin:1rem 0;
+  }
+
+  /* ---------- Testimonials ---------- */
+  .testimonials{background:var(--card-bg);padding:3rem 2rem;text-align:center;}
+  .testimonials h2{margin-bottom 1rem;}
+  .stars{color:#ffd700;font-size:1.2rem;margin:.2rem;}
+  .testimonial p{color:var(--secondary);margin:1rem 0 0;}
+
+  /* ---------- Footer (Netflix style) ---------- */
+  footer{
+    background:#000;color:#888;padding:3rem 2rem 1rem;
+  }
+  .footer-links a{margin-right 1.5rem;color:#888;font-size:.9rem;}
+  .footer-cta{
+    background:var(--accent);color:#fff;padding:.8rem 1.5rem;margin-top 1rem;
+    display:inline-block;border-radius:4px;
+  }
+  .footer-bottom{
+    margin-top 2rem;padding-top 1rem;border-top 1px solid #333;
+    color:#666;font-size:.8rem;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:768px){
+    .hero-title{font-size:2rem;}
+    .row .card{flex:0 0 100%;max-width:100%;}
+    .arrow{display:none;}
+    nav{padding:.8rem 1rem;}
+    .logo{width:30px;height:30px;font-size:.8rem;}
+  }
+</style>
+
+<!-- -------------------- Three.js minimal scene -------------------- -->
+<!-- We embed a tiny WebGL background that renders a rotating semi‑transparent cube.
+     If you prefer to replace it with the full three‑scene.js from the zip, just
+     swap the <script> block for an external file. -->
+<script>
+  // Minimal Three.js – a rotating cube (no extra models, no loaders)
+  let scene, camera, renderer, cube;
+  function initThree(){
+    // create scene
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000); // invisible background
+
+    // camera
+    camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.z = 3;
+
+    // renderer
+    renderer = new THREE.WebGLRenderer({alpha:true, antialias:true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('three-canvas').appendChild(renderer.domElement);
+
+    // cube geometry & material
+    const geometry = new THREE.BoxGeometry(1,1,1);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xff0000,
+      transparent: true,
+      opacity: 0.4,
+      metalness: 0.3,
+      roughness: 0.4
+    });
+    cube = new THREE.Mesh(geometry, material);
+    scene.add(cube);
+
+    // lights
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(2,2,2);
+    scene.add(light);
+    const amb = new THREE.AmbientLight(0x404040);
+    scene.add(amb);
+
+    // animation loop
+    function animate(){
+      requestAnimationFrame(animate);
+      cube.rotation.x += 0.005;
+      cube.rotation.y += 0.007;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // resize handling
+    window.addEventListener('resize',()=>{
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
+  // load Three.js from a CDN (no build step required)
+  (function(){
+    const tag = document.createElement('script');
+    tag.src = 'https://cdn.jsdelivr.net/npm/three@0.164/build/three.min.js';
+    tag.async = false;
+    tag.onload = initThree;
+    document.head.appendChild(tag);
+  })();
+</script>
+
+<!-- -------------------- Photography‑animation snippet -------------------- -->
+<!-- Very simple fade‑in/out of captions inside the “Trending Now” row.
+     Replace the data‑caption attributes with your own text. -->
+<script>
+  (function(){
+    const cards = document.querySelectorAll('#trending-row .card');
+    cards.forEach((card,i)=>{
+      const txt = card.dataset.caption || '';
+      if(!txt) return;
+      const span = document.createElement('span');
+      span.style.position='absolute';span.style.bottom=0;span.style.left=0;
+      span.style.right=0;span.style.padding='0.5rem 1rem';
+      span.style.background='rgba(0,0,0,0.6)';span.style.color='#fff';
+      span.style.fontSize='.8rem';span.style.lineHeight='1.4';
+      span.style.opacity=0;span.style.transition='opacity .6s';
+      span.textContent = txt;
+      card.style.position='relative';
+      card.appendChild(span);
+      // fade in when the card enters viewport
+      const observer = new IntersectionObserver((ents)=>{
+        if(ents[0].isIntersecting){
+          span.style.opacity=1;
+          observer.unobserve(card);
+        }
+      },{threshold:.2});
+      observer.observe(card);
+    });
+  })();
+</script>
+
 </head>
+
 <body>
-<div id="cursor-dot"></div><div id="cursor-ring"></div>
-<div id="loader"><div class="shutter"><svg viewBox="0 0 150 150"><g id="blades" fill="#111827"><path class="shutter-blade" d="M75 75 L75 8 A67 67 0 0 1 132 45 Z"/><path class="shutter-blade" d="M75 75 L132 45 A67 67 0 0 1 132 105 Z"/><path class="shutter-blade" d="M75 75 L132 105 A67 67 0 0 1 75 142 Z"/><path class="shutter-blade" d="M75 75 L75 142 A67 67 0 0 1 18 105 Z"/><path class="shutter-blade" d="M75 75 L18 105 A67 67 0 0 1 18 45 Z"/><path class="shutter-blade" d="M75 75 L18 45 A67 67 0 0 1 75 8 Z"/></g><circle cx="75" cy="75" r="67" fill="none" stroke="#2962FF" stroke-width="1.5" opacity=".35"/></svg></div><div class="loader-label">ABISHEK</div><div class="loader-pct" id="loader-pct">0%</div></div>
-<header id="site-header"><div class="navbar"><div class="nav-inner"><a href="#hero" class="logo"><img src="images/logo.png" alt="Vision By Abishek logo" class="logo-img"></a><ul class="nav-links"><li><a href="#hero" class="nav-link active" data-target="hero">Home</a></li><li><a href="#about" class="nav-link" data-target="about">About</a></li><li><a href="#portfolio" class="nav-link" data-target="portfolio">Photography</a></li><li><a href="#projects" class="nav-link" data-target="projects">Projects</a></li><li><a href="#testimonials" class="nav-link" data-target="testimonials">Feedback</a></li><li><a href="#contact" class="nav-link" data-target="contact">Contact</a></li></ul><a href="#contact" class="nav-cta magnetic">Hire Me <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></a><button class="burger" id="burger-btn" type="button"><span></span><span></span><span></span></button></div></div></header>
-<div id="mobile-menu"><button class="mm-close" id="mm-close" type="button">×</button><a href="#hero" class="mm-link">Home</a><a href="#about" class="mm-link">About</a><a href="#portfolio" class="mm-link">Photography</a><a href="#projects" class="mm-link">Projects</a><a href="#testimonials" class="mm-link">Feedback</a><a href="#contact" class="mm-link">Contact</a></div>
-<section id="hero"><svg class="hero-bg-lines" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><circle cx="1150" cy="200" r="180" fill="none" stroke="#111827" stroke-width="1" opacity=".05"/><circle cx="1150" cy="200" r="130" fill="none" stroke="#111827" stroke-width="1" opacity=".06"/><circle cx="150" cy="760" r="220" fill="none" stroke="#2962FF" stroke-width="1" opacity=".06"/></svg><div class="wrap hero-grid"><div><div class="hero-eyebrow">Photography & Digital Art Studio</div><h1 class="hero-title"><span class="line"><span>ABISHEK</span></span></h1><div class="hero-role">Professional Photographer & Digital Artist</div><p class="hero-desc">Photography is not just capturing moments. It is preserving emotions — every frame designed with intention, every story told with light.</p><div class="hero-btns"><a href="#portfolio" class="btn btn-primary magnetic">View Portfolio</a></div></div><div class="hero-visual" id="hero-visual"><div class="cinema-props" aria-hidden="true"><div class="cinema-film film-left"><span></span><span></span><span></span><span></span><span></span></div><div class="cinema-film film-right"><span></span><span></span><span></span><span></span><span></span></div><div class="floating-photo photo-one"></div><div class="floating-photo photo-two"></div><div class="floating-photo photo-three"></div><div class="cinema-camera"><div class="camera-top"></div><div class="camera-body"><div class="camera-lens"><i></i></div><div class="camera-screen"></div><div class="camera-grip"></div></div><div class="camera-foot"></div></div><div class="clapper"><div class="clapper-top"></div><div class="clapper-board"><span>FRAME 01</span><span>REC ●</span></div></div><div class="aperture-orb">✳</div></div><div class="hero-portrait-ring"></div><div class="hero-portrait-frame" id="hero-portrait"><img src="images/hero.png" alt="Abishek photographer portrait"></div><div class="float-icon fi-1">◉</div><div class="float-icon fi-2">◌</div><div class="float-icon fi-3">⌁</div></div></div><div class="hero-scroll"><span>Scroll</span><span class="line"></span></div></section>
-<section id="about"><div class="wrap"><div class="about-grid"><div class="about-portrait reveal"><div class="about-portrait-img"><img src="images/about-2.jpg" alt="Abishek at work"></div><div class="about-badge"><div class="badge-num">8+ yrs</div><div class="badge-label">Behind the lens,<br>crafting visual stories</div></div></div><div><div class="eyebrow reveal">About Abishek</div><h2 class="section-title reveal">Where craft meets<br>quiet obsession.</h2><p class="section-tag reveal">Eight years spent chasing light — as a photographer and a digital artist — has taught me one thing: the best work never feels designed. It feels inevitable. Click a card to read more.</p><div class="about-cards reveal"><div class="a-card" data-open="true"><div class="a-card-top"><div class="a-card-left"><span class="a-num">01</span><span class="a-title">Who I Am</span></div><div class="a-plus"></div></div><div class="a-body"><div class="a-body-in">A visual storyteller based between studio and street — equally at home behind a medium-format camera or inside a design file.</div></div></div><div class="a-card"><div class="a-card-top"><div class="a-card-left"><span class="a-num">02</span><span class="a-title">Experience</span></div><div class="a-plus"></div></div><div class="a-body"><div class="a-body-in">8+ years shooting weddings, editorial, and brand campaigns.</div></div></div><div class="a-card"><div class="a-card-top"><div class="a-card-left"><span class="a-num">03</span><span class="a-title">Creative Philosophy</span></div><div class="a-plus"></div></div><div class="a-body"><div class="a-body-in">Restraint is a design decision. Precision over volume, always.</div></div></div></div><div class="counters reveal"><div class="counter-item"><div class="counter-num" data-count="240"><span class="n">0</span><span class="suffix">+</span></div><div class="counter-label">Projects Completed</div></div><div class="counter-item"><div class="counter-num" data-count="180"><span class="n">0</span><span class="suffix">+</span></div><div class="counter-label">Happy Clients</div></div><div class="counter-item"><div class="counter-num" data-count="8"><span class="n">0</span><span class="suffix">yr</span></div><div class="counter-label">Years Experience</div></div></div></div></div></div></section>
-<section id="skills"><div class="wrap"><div class="section-head"><div><div class="eyebrow reveal">Craft & Tools</div><h2 class="section-title reveal">Skills that hold<br>the frame together.</h2></div></div><div class="skills-grid" id="skills-grid"></div></div></section>
-<section id="portfolio"><div class="wrap"><div class="section-head"><div><div class="eyebrow reveal">Selected Work</div><h2 class="section-title reveal">Photography &<br>Digital Art.</h2></div><p class="section-tag reveal">A collection of frames — filter by category, click to see the full story behind each piece.</p></div><div class="filter-bar reveal" id="filter-bar"></div><div class="masonry" id="gallery"></div><div class="view-more-wrap reveal"><button class="btn btn-outline magnetic" id="load-more-btn" type="button">View More</button></div></div></section>
-<section id="projects"><div class="wrap"><div class="section-head"><div><div class="eyebrow reveal">Case Studies</div><h2 class="section-title reveal">Selected Projects.</h2></div></div><div class="projects-grid" id="projects-grid"></div></div></section>
-<section id="testimonials"><div class="wrap"><div class="section-head"><div><div class="eyebrow reveal">Real Words, From Real Clients</div><h2 class="section-title reveal">Client Feedback.</h2></div><button class="btn btn-primary magnetic" id="open-feedback-btn" type="button">Leave Feedback</button></div><div class="feedback-carousel"><button class="fb-arrow fb-arrow-left" id="fb-scroll-left" type="button">‹</button><div class="feedback-grid" id="feedback-grid"></div><button class="fb-arrow fb-arrow-right" id="fb-scroll-right" type="button">›</button></div><div class="feedback-empty" id="feedback-empty"><p>No feedback yet — be the first to share your experience.</p></div></div></section>
-<section id="contact"><div class="wrap"><div class="contact-grid"><div><div class="eyebrow reveal">Get In Touch</div><h2 class="section-title reveal">Let's create<br>something timeless.</h2><p class="section-tag reveal">Available for weddings, editorial shoots, and digital art commissions worldwide.</p><div class="contact-info-list reveal"><div class="ci-item"><div class="ci-label">Phone</div><div class="ci-val">+91 63859 44576</div></div><div class="ci-item"><div class="ci-label">Email</div><div class="ci-val">abia38909@gmail.com</div></div><div class="ci-item"><div class="ci-label">Studio</div><div class="ci-val">Tamilnadu, Nagapattinam - 611001</div></div></div></div><div class="contact-form reveal"><form id="contact-form"><div class="f-row"><div class="f-group floating"><input type="text" id="cf-name" placeholder=" " required><label for="cf-name">Name</label></div><div class="f-group floating"><input type="email" id="cf-email" placeholder=" " required><label for="cf-email">Email</label></div></div><div class="f-group"><label class="static-label">Project Type</label><select id="cf-type"><option>Wedding Photography</option><option>Editorial / Portrait</option><option>Digital Art / Commission</option><option>Other</option></select></div><div class="f-group"><label class="static-label" for="cf-message">Message</label><textarea id="cf-message" rows="4" placeholder="Tell me about your project..." required></textarea></div><button type="submit" class="btn btn-primary send-btn magnetic">Send Message</button></form><div class="form-success" id="form-success"><h3>Message sent</h3></div></div></div></div></section>
-<footer><div class="wrap"><div class="footer-top"><h3 class="footer-cta-title">Have a story worth<br>preserving? <span>Let's talk.</span></h3><a href="#contact" class="btn btn-primary magnetic" style="color:#03121c!important;-webkit-text-fill-color:#03121c!important;background:linear-gradient(110deg,#00eaff 0%,#00bfff 55%,#1687ff 100%)!important;border:1px solid #64f5ff!important;box-shadow:0 0 10px rgba(0,234,255,.85),0 0 26px rgba(0,191,255,.55)!important;font-weight:800!important;opacity:1!important;text-shadow:none!important;">Start a Project</a></div><div class="footer-bottom"><div>© <span id="year"></span> Abishek Studio. All rights reserved.</div><div class="footer-links"><a href="#hero">Home</a><a href="#about">About</a><a href="#portfolio">Photography</a><a href="#contact">Contact</a></div></div></div></footer>
-<div id="modal-backdrop"><div id="modal"><button class="modal-close" id="modal-close" type="button">×</button><button class="modal-nav modal-prev" id="modal-prev" type="button">‹</button><button class="modal-nav modal-next" id="modal-next" type="button">›</button><div class="modal-img"><img id="modal-img" src="" alt=""></div><div class="modal-info"><div class="modal-cat" id="modal-cat"></div><h3 class="modal-title" id="modal-title"></h3><p class="modal-desc" id="modal-desc"></p><div class="modal-story"><b>Story Behind The Photo</b><span id="modal-story"></span></div><div class="modal-specs" id="modal-specs"></div><div class="modal-tags" id="modal-tags"></div><div class="modal-related"><b class="modal-related-label">Related Photos</b><div class="modal-related-row" id="modal-related-row"></div></div></div></div></div></div>
-<div id="fb-modal-backdrop"><div id="fb-modal"><button class="modal-close" id="fb-modal-close" type="button">×</button><div class="fb-modal-head"><div class="eyebrow">Client Feedback</div><h3>Share your experience</h3><p>Your feedback helps other clients trust the work — and helps me improve it.</p></div><form id="fb-form"><div class="f-row"><div class="f-group floating"><input type="text" id="fb-name" placeholder=" " required><label for="fb-name">Full Name</label></div><div class="f-group floating"><input type="tel" id="fb-phone" placeholder=" " required><label for="fb-phone">Phone Number</label></div></div><div class="f-group floating"><input type="email" id="fb-email" placeholder=" "><label for="fb-email">Email (optional)</label></div><div class="f-group"><label class="static-label">Rating</label><div class="star-input" id="fb-star-input"><button type="button" class="star" data-val="1">★</button><button type="button" class="star" data-val="2">★</button><button type="button" class="star" data-val="3">★</button><button type="button" class="star" data-val="4">★</button><button type="button" class="star" data-val="5">★</button></div><input type="hidden" id="fb-rating" value="0"></div><div class="f-group"><label class="static-label" for="fb-message">Feedback Message</label><textarea id="fb-message" rows="4" required></textarea></div><div class="f-group"><label class="static-label" for="fb-pin">Set a 4-Digit PIN</label><input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" id="fb-pin" autocomplete="new-password" placeholder="Enter your own 4-digit PIN" required></div><div class="fb-error" id="fb-error"></div><button type="submit" class="btn btn-primary send-btn magnetic" id="fb-submit-btn">Submit Feedback</button></form><div class="form-success" id="fb-success" role="status" aria-live="polite"><h3>Thank You for Your Feedback!</h3><p>Your feedback has been submitted successfully. We truly appreciate you sharing your experience.</p></div></div></div>
-<div id="fb-view-backdrop"><div id="fb-view-modal"><button class="modal-close" id="fb-view-close" type="button">×</button><div class="fb-view-stars" id="fb-view-stars"></div><p class="fb-view-quote" id="fb-view-quote"></p><div class="fb-person"><div class="fb-avatar" id="fb-view-avatar"></div><div><div class="fb-name" id="fb-view-name"></div><div class="fb-date" id="fb-view-date"></div></div></div><div class="fb-delete-zone"><button class="fb-delete-trigger" id="fb-delete-trigger" type="button">Delete this feedback</button><div class="fb-delete-panel" id="fb-delete-panel"><label class="static-label">Enter the 4-digit PIN</label><div class="fb-delete-row"><input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" id="fb-delete-pin"><button class="btn btn-primary" id="fb-delete-confirm" type="button">Confirm Delete</button></div><div class="fb-delete-error" id="fb-delete-error"></div></div></div></div></div>
-<script>const y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();</script><script src="script.js"></script><script src="photography-animations.js"></script><script src="neon-upgrade.js"></script><script type="module" src="three-scene.js"></script>
-</body></html>
+
+<!-- 1️⃣ Profile Screen -->
+<section id="profile">
+  <h1 class="profile-title">Who's watching?</h1>
+  <p class="profile-sub">Select your role to begin</p>
+  <div class="profile-avatars">
+    <button class="avatar-btn" data-role="R"><span>R</span>Recruiter</button>
+    <button class="avatar-btn" data-role="C"><span>C</span>Client</button>
+    <button class="avatar-btn" data-role="Col"><span>Col</span>Collaborator</button>
+  </div>
+</section>
+
+<!-- 2️⃣ Navbar -->
+<nav id="nav">
+  <div class="logo">A</div>
+  <ul class="nav-links">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- 3️⃣ Hero billboard (with tiny Three.js canvas) -->
+<section id="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="hero-title" id="hero-title">Design • Create • Inspire</h1>
+    <p class="hero-pitch" id="hero-pitch">Award‑winning photographer specialising in portrait, commercial and fine‑art work.</p>
+    <div class="hero-buttons">
+      <button class="btn play" id="play-btn">Play Showreel</button>
+      <button class="btn more" id="info-btn">More Info</button>
+    </div>
+    <!-- Tiny Three.js canvas – will be filled in by the script -->
+    <div id="three-canvas" style="width:100%;height:180px;margin-top:.8rem;background:var(--bg);border-radius:4px;"></div>
+  </div>
+</section>
+
+<!-- 4️⃣ Rows (horizontal scroll carousels) -->
+<section class="section" id="home">
+  <h2>Trending Now</h2>
+  <div class="row" id="trending-row"></div>
+  <button class="arrow prev">&#10094;</button>
+  <button class="arrow next">&#10095;</button>
+</section>
+
+<section class="section" id="projects">
+  <h2>Continue Watching</h2>
+  <div class="row" id="continue-row"></div>
+  <button class="arrow prev">&#10094;</button>
+  <button class="arrow next">&#10095;</button>
+</section>
+
+<section class="section" id="skills">
+  <h2>Top 10 Skills</h2>
+  <div class="row" id="skills-row"></div>
+  <button class="arrow prev">&#10094;</button>
+  <button class="arrow next">&#10095;</button>
+</section>
+
+<section class="section" id="wins">
+  <h2>Client Wins</h2>
+  <div class="row" id="wins-row"></div>
+  <button class="arrow prev">&#10094;</button>
+  <button class="arrow next">&#10095;</button>
+</section>
+
+<section class="section" id="behind">
+  <h2>Behind The Scenes</h2>
+  <div class="row" id="behind-row"></div>
+  <button class="arrow prev">&#10094;</button>
+  <button class="arrow next">&#10095;</button>
+</section>
+
+<!-- 7️⃣ Testimonials Row -->
+<section class="section testimonials" id="testimonials">
+  <h2>Critics' Reviews</h2>
+  <div class="row" id="testi-row"></div>
+  <button class="arrow prev">&#10094;</button>
+  <button class="arrow next">&#10095;</button>
+</section>
+
+<!-- 6️⃣ Modal (detail view) -->
+<div id="modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <span class="modal-close" aria-label="Close">&times;</span>
+    <img src="" alt="Project preview" class="modal-img" id="modal-img">
+    <h3 id="modal-title"></h3>
+    <p id="modal-desc"></p>
+    <p><strong>Tools:</strong> <span id="modal-tools"></span></p>
+    <p><strong>Results:</strong> <span id="modal-results"></span></p>
+    <a id="modal-link" target="_blank" rel="noopener" href="#">View Project</a>
+  </div>
+</div>
+
+<!-- 8️⃣ Footer / Contact -->
+<footer id="contact">
+  <div class="footer-links">
+    <a href="mailto:abia38909@gmail.com">Email</a>
+    <a href="tel:+916385944576">WhatsApp</a>
+    <a href="#home">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+  </div>
+  <div class="footer-cta" id="cta">Ready to start a new season? Let's talk</div>
+  <div class="footer-bottom">
+    &copy; 2026 Abishek Photography. All rights reserved.
+  </div>
+</footer>
+
+<script>
+/* -------------------------------------------------
+   JS: Profile selection changes hero tagline
+   ------------------------------------------------- */
+const avatars = document.querySelectorAll('.avatar-btn');
+const heroTitle = document.getElementById('hero-title');
+const heroPitch = document.getElementById('hero-pitch');
+
+const profiles = {
+  Recruiter: { title: 'Hire Talent', pitch: 'We connect great photographers with brands that need visual stories.' },
+  Client:      { title: 'Your Vision',  pitch: 'Let me capture your brand’s essence in every frame.' },
+  Collaborator:{ title: 'Co‑Create',    pitch: 'Together we’ll push the boundaries of visual art.' }
+};
+
+avatars.forEach(b => {
+  b.dataset.role = b.querySelector('span').textContent; // 'R','C','Col'
+  b.addEventListener('click', () => {
+    const role = b.dataset.role;
+    const map = {R:'Recruiter',C:'Client',Col:'Collaborator'};
+    const full = map[role];
+    if(profiles[full]){
+      heroTitle.textContent = profiles[full].title;
+      heroPitch.textContent = profiles[full].pitch;
+    }
+    avatars.forEach(a=>a.classList.remove('active'));
+    b.classList.add('active');
+  });
+});
+
+/* -------------------------------------------------
+   JS: Navbar scroll effect
+   ------------------------------------------------- */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+/* -------------------------------------------------
+   JS: Horizontal scroll arrows & swipe
+   ------------------------------------------------- */
+function initScroll(rowSel, prevSel, nextSel){
+  const row = document.querySelector(rowSel);
+  const prev = document.querySelector(prevSel);
+  const next = document.querySelector(nextSel);
+  if(!row) return;
+  function scrollLeft(){ row.scrollBy({left:-250, behavior:'smooth'}); }
+  function scrollRight(){ row.scrollBy({left:250, behavior:'smooth'}); }
+  prev.addEventListener('click', scrollLeft);
+  next.addEventListener('click', scrollRight);
+  // simple touch‑swipe
+  let startX = 0;
+  row.addEventListener('touchstart', e=> startX = e.touches[0].clientX, {passive:true});
+  row.addEventListener('touchend', e=> {
+    const diff = startX - e.changedTouches[0].clientX;
+    if(Math.abs(diff) > 50){ diff > 0 ? scrollRight() : scrollLeft(); }
+  });
+}
+
+// Initialise each row
+initScroll('#trending-row','.prev','.next');
+initScroll('#continue-row','.prev','.next');
+initScroll('#skills-row','.prev','.next');
+initScroll('#wins-row','.prev','.next');
+initScroll('#behind-row','.prev','.next');
+initScroll('#testi-row','.prev','.next');
+
+/* -------------------------------------------------
+   JS: Project data & card generation
+   ------------------------------------------------- */
+const projects = [
+  {id:1, title:'Urban Portrait', category:'Portrait', progress:'85%', tools:'Lightroom, Photoshop',
+   img:'https://via.placeholder.com/400x250?text=Urban+Portrait', caption:'A moody city‑scape captured at golden hour.',
+   link:'#'},
+  {id:2, title:'Lifestyle Series', category:'Lifestyle', progress:'60%', tools:'Capture One, After Effects',
+   img:'https://via.placeholder.com/400x250?text=Lifestyle+Series', caption:'Everyday moments turned into art.',
+   link:'#'},
+  {id:3, title:'Concept Fine Art', category:'Fine Art', progress:'100%', tools:'Photoshop, Procreate',
+   img:'https://via.placeholder.com/400x250?text=Concept+Fine+Art', caption:'Exploring abstraction through light.',
+   link:'#'},
+  {id:4, title:'Brand Shoot', category:'Commercial', progress:'40%', tools:'Studio lighting, Retouching',
+   img:'https://via.placeholder.com/400x250?text=Brand+Shoot', caption:'High‑impact brand imagery.',
+   link:'#'},
+  {id:5, title:'Travel Diaries', category:'Travel', progress:'30%', tools:'Lightroom, LrC',
+   img:'https://via.placeholder.com/400x250?text=Travel+Diaries', caption:'Wanderlust in every frame.',
+   link:'#'},
+  {id:6, title:'Seasonal Campaign', category:'Campaign', progress:'90%', tools:'Photoshop, Color grading',
+   img:'https://via.placeholder.com/400x250?text=Seasonal+Campaign', caption:'Four seasons, one visual story.',
+   link:'#'}
+];
+
+const skills = [
+  {num:1, name:'Composition'},{num:2, name:'Lighting'},{num:3, name:'Color grading'},
+  {num:4, name:'Retouching'},{num:5, name:'Storyboarding'},{num:6, name:'Studio management'},
+  {num:7, name:'Client communication'},{num:8, name:'Post‑production'},{num:9, name:'Drone photography'},
+  {num:10, name:'Print production'}
+];
+
+const clientWins = [
+  {title:'Brand X Campaign', result:'+150% engagement', img:'https://via.placeholder.com/400x250?text=Brand+X', link:'#'},
+  {title:'Magazine Feature', result:'Cover story', img:'https://via.placeholder.com/400x250?text=Magazine', link:'#'},
+  {title:'Wedding Portfolio', result:'200+ bookings', img:'https://via.placeholder.com/400x250?text=Wedding', link:'#'}
+];
+
+const behindItems = [
+  {title:'My Gear', desc:'Sony A7R IV, 24‑70 mm f/2.8'},
+  {title:'Editing Workflow', desc:'From culling to final export'},
+  {title:'Inspirations', desc:'Studying masters, daily practice'}
+];
+
+const testimonials = [
+  {name:'Jane Doe', company:'Brand X', rating:5, text:'Abishek captured the soul of our product.'},
+  {name:'John Smith', company:'Magazine Y', rating:4, text:'Professional, creative, on‑time.'},
+  {name:'Alice Lee', start‑up founder', rating:5, text:'Best photographer we\'ve worked with.'}
+];
+
+// ----- Render functions -------------------------------------------------
+function renderTrending(){
+  const container = document.getElementById('trending-row');
+  container.innerHTML = '';
+  projects.slice(0,6).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.caption = p.caption; // used by the fade‑in snippet
+    card.innerHTML = `<img src="${p.img}" alt="${p.title}" loading="lazy"><h3>${p.title}</h3><p>${p.category}</p>`;
+    card.addEventListener('click', () => openModal(p));
+    container.appendChild(card);
+  });
+}
+function renderContinue(){
+  const container = document.getElementById('continue-row');
+  container.innerHTML = '';
+  projects.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<img src="${p.img}" alt="${p.title}" loading="lazy"><h3>${p.title}</h3><progress value="${p.progress%"}" max="100"></progress> ${p.progress}`;
+    container.appendChild(card);
+  });
+}
+function renderSkills(){
+  const container = document.getElementById('skills-row');
+  container.innerHTML = '';
+  skills.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<span>${s.num}</span><strong>${s.name}</strong>`;
+    container.appendChild(card);
+  });
+}
+function renderWins(){
+  const container = document.getElementById('wins-row');
+  container.innerHTML = '';
+  clientWins.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<img src="${w.img}" alt="${w.title}" loading="lazy"><h3>${w.title}</h3><p>${w.result}</p>`;
+    container.appendChild(card);
+  });
+}
+function renderBehind(){
+  const container = document.getElementById('behind-row');
+  container.innerHTML = '';
+  behindItems.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3>${b.title}</h3><p>${b.desc}</p>`;
+    container.appendChild(card);
+  });
+}
+function renderTestimonials(){
+  const container = document.getElementById('testi-row');
+  container.innerHTML = '';
+  testimonials.forEach(t => {
+    const starHtml = Array(Math.round(t.rating)).fill('<span class="stars">★</span>').join('');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div>
+        <strong>${t.name}</strong> <em>${t.company}</em>
+        <div>${starHtml}</div>
+        <p>${t.text}</p>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ----- Modal -----------------------------------------------------------
+function openModal(project){
+  const modal = document.getElementById('modal');
+  const content = modal.querySelector('.modal-content');
+  content.innerHTML = `
+    <span class="modal-close" aria-label="Close">&times;</span>
+    <img src="${project.img}" alt="${project.title}" class="modal-img" loading="lazy">
+    <h3 id="modal-title">${project.title}</h3>
+    <p id="modal-desc">${project.caption || 'A photography project showcasing ' + project.category + ' work.'}</p>
+    <p><strong>Tools:</strong> ${project.tools}</p>
+    <p><strong>Results:</strong> ${project.result || 'Enhanced brand visibility.'}</p>
+    <a id="modal-link" target="_blank" rel="noopener" href="${project.link || '#'}">View Project</a>
+  `;
+  modal.style.display = 'flex';
+  const close = modal.querySelector('.modal-close');
+  close.onclick = () => modal.style.display = 'none';
+  window.addEventListener('click', e => { if(e.target===modal) modal.style.display='none'; });
+}
+
+// ----- Buttons: Play / More Info ---------------------------------------
+document.getElementById('play-btn').addEventListener('click', () => {
+  alert('Showreel placeholder – replace with your video link.');
+});
+document.getElementById('info-btn').addEventListener('click', () => {
+  alert('More info placeholder – add your bio or CV link.');
+});
+
+// ----- Initial renders -------------------------------------------------
+renderTrending();
+renderContinue();
+renderSkills();
+renderWins();
+renderBehind();
+renderTestimonials();
+</script>
+
+</body>
+</html>
